@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Saving bugs to find new drugs | IELTS Academic Reading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* (styles same as previous, unchanged) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-body: #f0f4fa;
+            --text-primary: #1a2c3e;
+            --b1-color: #e6b422;
+            --b2-color: #2c9c6e;
+            --c1-color: #d45c8c;
+            --c2-color: #9b59b6;
+            --border-light: #e9edf2;
+            --quiz-bg: #ffffff;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #eef2f9;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 0.9rem;
+            color: #1e2f3c;
+        }
+        .dashboard { display: flex; height: 100%; width: 100%; }
+        .reading-section {
+            width: 50%;
+            background: #fff;
+            overflow-y: auto;
+            padding: 2rem;
+            border-right: 1px solid var(--border-light);
+        }
+        .quiz-section {
+            width: 50%;
+            background: #f8fafd;
+            overflow-y: auto;
+            padding: 2rem 1.8rem;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #e9ecef; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #b9c4cf; border-radius: 10px; }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f3b4c, #2c5a6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px 14px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: #1e5f7a;
+            text-decoration: none;
+            transition: 0.2s;
+            margin-bottom: 1rem;
+        }
+        .brand-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 0.5rem 0 1rem;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 0 0 1.6rem 0;
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 0.8rem;
+            border-radius: 60px;
+            z-index: 10;
+        }
+        .dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 40px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .dot span { width: 10px; height: 10px; border-radius: 20px; display: inline-block; }
+        .v {
+            cursor: pointer;
+            position: relative;
+            display: inline-block;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0 2px;
+            transition: background 0.1s;
+        }
+        .v.b1 { background: rgba(230, 180, 34, 0.12); border-bottom: 1.5px solid var(--b1-color); }
+        .v.b2 { background: rgba(44, 156, 110, 0.1); border-bottom: 1.5px solid var(--b2-color); }
+        .v.c1 { background: rgba(212, 92, 140, 0.1); border-bottom: 1.5px solid var(--c1-color); }
+        .v.c2 { background: rgba(155, 89, 182, 0.1); border-bottom: 1.5px solid var(--c2-color); }
+        .dynamic-tooltip {
+            position: fixed;
+            z-index: 10000;
+            background: #1e2f3c;
+            color: #f0f3f8;
+            border-radius: 20px;
+            padding: 12px 16px;
+            width: 340px;
+            max-width: 85vw;
+            font-size: 0.75rem;
+            line-height: 1.45;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dynamic-tooltip b { color: #f7d44a; display: block; margin-bottom: 5px; font-size: 0.85rem; }
+        .dynamic-tooltip i { font-size: 0.65rem; color: #bfd7e5; display: inline-block; margin-bottom: 6px; }
+        .dynamic-tooltip .synonym { margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 5px; color: #b9e6c9; font-size: 0.7rem; }
+        .dynamic-tooltip .context { margin-top: 4px; color: #ffd966; font-size: 0.7rem; font-style: italic; }
+        p { font-family: 'Merriweather', serif; font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.2rem; text-align: justify; }
+
+        .vocab-table {
+            width: 100%; border-collapse: collapse; margin: 2rem 0; background: white; border-radius: 24px;
+            overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.04); font-size: 0.75rem;
+        }
+        .vocab-table th { background: linear-gradient(135deg, #1f3e48, #2c5a6e); color: white; padding: 12px 10px; font-weight: 600; }
+        .vocab-table td { padding: 10px 10px; border-bottom: 1px solid #eef2f8; }
+        .level-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; margin-left: 6px; }
+
+        .quiz-card {
+            background: var(--quiz-bg);
+            border-radius: 20px;
+            margin-bottom: 28px;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f8;
+        }
+        .section-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #1f3e48;
+            border-left: 4px solid #2c9c6e;
+            padding-left: 12px;
+        }
+        .matching-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+        }
+        .matching-table th, .matching-table td {
+            border: 1px solid #e2e9f0;
+            padding: 12px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .matching-table th { background: #f1f5f9; font-weight: 600; color: #1f3e48; }
+        .matching-table .question-cell {
+            background: #fef9e6;
+            font-weight: 600;
+            text-align: left;
+            cursor: default;
+        }
+        .radio-cell input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #2c9c6e;
+            margin: 0;
+        }
+        .option-list {
+            margin: 12px 0 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 0.85rem;
+            padding: 4px 0;
+        }
+        .option-item input { margin-top: 2px; width: 18px; height: 18px; cursor: pointer; }
+        .summary-block {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px 18px;
+            margin: 12px 0;
+            border: 1px solid #eef2f8;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+        .summary-input {
+            display: inline-block;
+            width: 110px;
+            margin: 0 4px;
+            vertical-align: middle;
+        }
+        .summary-input input {
+            width: 100%;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 30px;
+            border: 1.5px solid #d0dae5;
+            background: white;
+            text-align: center;
+        }
+        .btn-submit {
+            background: #2c9c6e;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .btn-submit:hover { background: #237d56; transform: scale(0.98); }
+        .score-area {
+            background: linear-gradient(105deg, #1f3e48, #17323b);
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+        .reset-quiz {
+            background: rgba(255,255,245,0.2);
+            border: none;
+            color: white;
+            border-radius: 40px;
+            padding: 6px 16px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .explanation-box {
+            background: #eef2f9;
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            margin-top: 12px;
+            border-left: 4px solid #2c9c6e;
+            display: none;
+        }
+        .explanation-box.show { display: block; }
+        @media (max-width: 950px) {
+            body { overflow: auto; height: auto; }
+            .dashboard { flex-direction: column; }
+            .reading-section, .quiz-section { width: 100%; height: auto; border-right: none; }
+            .matching-table { font-size: 0.7rem; }
+            .matching-table th, .matching-table td { padding: 6px 4px; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- LEFT: READING PASSAGE (unchanged) -->
+    <div class="reading-section">
+        <div style="text-align:center;">
+            <h1><i class="fas fa-bug"></i> Saving bugs to find new drugs</h1>
+            <div class="brand-group">
+                <a href="https://www.facebook.com/nvtielts/" class="brand-link" target="_blank"><i class="fas fa-graduation-cap"></i> IELTS VĂN THẮNG - Academic Hub</a>
+            </div>
+        </div>
+        <div class="legend">
+            <div class="dot"><span style="background: var(--b1-color);"></span> B1</div>
+            <div class="dot"><span style="background: var(--b2-color);"></span> B2</div>
+            <div class="dot"><span style="background: var(--c1-color);"></span> C1</div>
+            <div class="dot"><span style="background: var(--c2-color);"></span> C2</div>
+        </div>
+        <!-- Full reading passage (same as previous) -->
+        <p><strong>A.</strong> More drugs than you might think are <span class="v b2" data-word="derived" data-level="b2">derived</span> from, or inspired by, <span class="v b2" data-word="compounds" data-level="b2">compounds</span> found in living things. Looking to nature for the <span class="v b2" data-word="soothing" data-level="b2">soothing</span> and <span class="v b2" data-word="curing" data-level="b2">curing</span> of our <span class="v b2" data-word="ailments" data-level="b2">ailments</span> is nothing new - we have been doing it for tens of thousands of years. You only have to look at other <span class="v b2" data-word="primates" data-level="b2">primates</span> - such as the capuchin monkeys who <span class="v b1" data-word="rub" data-level="b1">rub</span> themselves with toxin-oozing millipedes to <span class="v b2" data-word="deter" data-level="b2">deter</span> mosquitoes, or the chimpanzees who use <span class="v c1" data-word="noxious" data-level="c1">noxious</span> forest plants to <span class="v b2" data-word="rid" data-level="b2">rid</span> themselves of <span class="v b2" data-word="intestinal" data-level="b2">intestinal</span> <span class="v b2" data-word="parasite" data-level="b2">parasite</span> to realise that our <span class="v b1" data-word="ancient" data-level="b1">ancient</span> <span class="v b2" data-word="ancestors" data-level="b2">ancestors</span> too probably had a basic <span class="v b2" data-word="grasp" data-level="b2">grasp</span> of medicine.</p>
+        <p><strong>B.</strong> <span class="v b2" data-word="pharmaceutical" data-level="b2">Pharmaceutical</span> science and chemistry built on these <span class="v b2" data-word="foundations" data-level="b2">foundations</span> and perfected the <span class="v b2" data-word="extraction" data-level="b2">extraction</span>, characterisation, <span class="v b2" data-word="modification" data-level="b2">modification</span> and testing of these natural products. Then, for a while, modern pharmaceutical science moved its focus away from nature and into the laboratory, designing chemical compounds <span class="v b1" data-word="from scratch" data-level="b1">from scratch</span>. The main cause of this shift is that although there are plenty of promising chemical compounds in nature, finding them is far from easy. <span class="v b2" data-word="securing" data-level="b2">Securing</span> <span class="v b2" data-word="sufficient" data-level="b2">sufficient</span> numbers of the organism <span class="v b2" data-word="in question" data-level="b2">in question</span>, isolating and characterising the compounds of interest, and producing large quantities of these compounds are all significant <span class="v b2" data-word="hurdles" data-level="b2">hurdles</span>.</p>
+        <p><strong>C.</strong> Laboratory-based drug discovery has achieved varying levels of success, something which has now <span class="v b2" data-word="prompted" data-level="b2">prompted</span> the development of new approaches focusing once again on natural products. With the ability to <span class="v b2" data-word="mine" data-level="b2">mine</span> <span class="v c1" data-word="genomes" data-level="c1">genomes</span> for useful compounds, it is now <span class="v b2" data-word="evident" data-level="b2">evident</span> that we have <span class="v b2" data-word="barely" data-level="b2">barely</span> <span class="v b2" data-word="scratched" data-level="b2">scratched</span> the surface of nature’s molecular diversity. This realisation, together with several <span class="v c1" data-word="looming" data-level="c1">looming</span> health <span class="v b2" data-word="crises" data-level="b2">crises</span>, such as <span class="v b2" data-word="antibiotic" data-level="b2">antibiotic</span> <span class="v b2" data-word="resistance" data-level="b2">resistance</span>, has put <span class="v c1" data-word="bioprospecting" data-level="c1">bioprospecting</span> – the search for useful compounds in nature – firmly back on the map.</p>
+        <p><strong>D.</strong> Insects are the <span class="v c1" data-word="undisputed" data-level="c1">undisputed</span> <span class="v b2" data-word="masters" data-level="b2">masters</span> of the <span class="v b2" data-word="terrestrial" data-level="b2">terrestrial</span> <span class="v b2" data-word="domain" data-level="b2">domain</span>, where they <span class="v b2" data-word="occupy" data-level="b2">occupy</span> every possible <span class="v b2" data-word="niche" data-level="b2">niche</span>. Consequently, they have a <span class="v c1" data-word="bewildering" data-level="c1">bewildering</span> <span class="v b2" data-word="array" data-level="b2">array</span> of interactions with other organisms, something which has <span class="v b2" data-word="driven" data-level="b2">driven</span> the <span class="v b2" data-word="evolution" data-level="b2">evolution</span> of an <span class="v b2" data-word="enormous" data-level="b2">enormous</span> range of very interesting compounds for <span class="v b2" data-word="defensive" data-level="b2">defensive</span> and <span class="v b2" data-word="offensive" data-level="b2">offensive</span> purposes. Their <span class="v b2" data-word="remarkable" data-level="b2">remarkable</span> <span class="v b2" data-word="diversity" data-level="b2">diversity</span> <span class="v b2" data-word="exceeds" data-level="b2">exceeds</span> that of every other group of animals on the planet combined. Yet even though insects are <span class="v b2" data-word="far and away" data-level="b2">far and away</span> the most <span class="v b2" data-word="diverse" data-level="b2">diverse</span> animals in existence, their <span class="v b2" data-word="potential" data-level="b2">potential</span> as sources of <span class="v c1" data-word="therapeutic" data-level="c1">therapeutic</span> compounds is yet to be realised.</p>
+        <p><strong>E.</strong> From the tiny proportion of insects that have been <span class="v b2" data-word="investigated" data-level="b2">investigated</span>, several <span class="v b2" data-word="promising" data-level="b2">promising</span> compounds have been <span class="v b2" data-word="identified" data-level="b2">identified</span>. For example, alloferon, an antimicrobial compound produced by blow fly <span class="v b2" data-word="larvae" data-level="b2">larvae</span>, is used as an antiviral and antitumor agent in South Korea and Russia. The larvae of a few other insect species are being investigated for the potent antimicrobial compounds they produce. Meanwhile, a compound from the <span class="v b2" data-word="venom" data-level="b2">venom</span> of the <span class="v b2" data-word="wasp" data-level="b2">wasp</span> Polybia paulista has <span class="v b2" data-word="potential" data-level="b2">potential</span> in <span class="v b2" data-word="cancer" data-level="b2">cancer</span> treatment. This shows that <span class="v c1" data-word="bioprospecting" data-level="c1">bioprospecting</span> among insects is a <span class="v b2" data-word="promising" data-level="b2">promising</span> <span class="v b2" data-word="field" data-level="b2">field</span>.</p>
+        <p><strong>F.</strong> Why is it that insects have received <span class="v b2" data-word="relatively" data-level="b2">relatively</span> little attention in bioprospecting? Firstly, there are so many insects that, without some <span class="v b2" data-word="manner" data-level="b2">manner</span> of targeted approach, <span class="v b2" data-word="investigating" data-level="b2">investigating</span> this huge variety of species is a <span class="v b2" data-word="daunting" data-level="b2">daunting</span> task. Secondly, insects are generally very small, and the <span class="v b2" data-word="glands" data-level="b2">glands</span> inside them that <span class="v b2" data-word="secrete" data-level="b2">secrete</span> potentially useful compounds are smaller still. This can make it difficult to <span class="v b2" data-word="obtain" data-level="b2">obtain</span> <span class="v b2" data-word="sufficient" data-level="b2">sufficient</span> quantities of the compound for <span class="v b2" data-word="subsequent" data-level="b2">subsequent</span> testing. Thirdly, although we consider insects to be everywhere, the reality of this <span class="v b2" data-word="ubiquity" data-level="b2">ubiquity</span> is <span class="v b2" data-word="vast" data-level="b2">vast</span> numbers of a few extremely common species. Many insect species are infrequently <span class="v b2" data-word="encountered" data-level="b2">encountered</span> and very difficult to <span class="v b2" data-word="rear" data-level="b2">rear</span> in <span class="v b2" data-word="captivity" data-level="b2">captivity</span>, which, again, can leave us with <span class="v b2" data-word="insufficient" data-level="b2">insufficient</span> material to work with.</p>
+        <p><strong>G.</strong> My colleagues and I at Aberystwyth University in the UK have developed an approach in which we use our knowledge of <span class="v b2" data-word="ecology" data-level="b2">ecology</span> as a guide to target our efforts. The creatures that particularly interest us are the many insects that <span class="v b2" data-word="secrete" data-level="b2">secrete</span> powerful <span class="v b2" data-word="poison" data-level="b2">poison</span> for <span class="v b2" data-word="subduing" data-level="b2">subduing</span> prey and keeping it fresh for future consumption. There are even more insects that are <span class="v b2" data-word="masters" data-level="b2">masters</span> of exploiting <span class="v b2" data-word="filthy" data-level="b2">filthy</span> habitats, such as faeces and carrion, where they are regularly challenged by thousands of microorganisms. These insects have many antimicrobial compounds for dealing with <span class="v b2" data-word="pathogenic" data-level="b2">pathogenic</span> <span class="v b2" data-word="bacteria" data-level="b2">bacteria</span> and <span class="v b2" data-word="fungi" data-level="b2">fungi</span>, suggesting that there is certainly potential to find many compounds that can serve as or inspire new <span class="v b2" data-word="antibiotics" data-level="b2">antibiotics</span>.</p>
+        <p><strong>H.</strong> Although natural history knowledge points us in the right direction, it doesn’t solve the problems associated with obtaining useful compounds from insects. Fortunately, it is now possible to <span class="v b2" data-word="snip out" data-level="b2">snip out</span> the <span class="v b2" data-word="stretches" data-level="b2">stretches</span> of the insect’s DNA that carry the codes for the interesting compounds and insert them into cell lines that allow larger quantities to be produced. And although the slow process from isolating and characterising compounds with <span class="v b2" data-word="desirable qualities" data-level="b2">desirable qualities</span> to developing a commercial product is very long and full of <span class="v b2" data-word="pitfalls" data-level="b2">pitfalls</span>, the variety of successful animal-derived pharmaceuticals on the market <span class="v b2" data-word="demonstrates" data-level="b2">demonstrates</span> there is a <span class="v b2" data-word="precedent" data-level="b2">precedent</span> here that is <span class="v b1" data-word="worth" data-level="b1">worth</span> exploring.</p>
+        <p><strong>I.</strong> With every bit of <span class="v b2" data-word="wilderness" data-level="b2">wilderness</span> that disappears, we <span class="v b2" data-word="deprive of" data-level="b2">deprive</span> ourselves of potential medicines. As much as I’d love to help develop a <span class="v c1" data-word="groundbreaking" data-level="c1">groundbreaking</span> insect-derived medicine, my main motivation for looking at insects in this way is <span class="v b2" data-word="conservation" data-level="b2">conservation</span>. I sincerely believe that all species, however small and seemingly insignificant, have a <span class="v b1" data-word="right" data-level="b1">right</span> to exist <span class="v b2" data-word="for their own sake" data-level="b2">for their own sake</span>. If we can <span class="v b2" data-word="shine a light" data-level="b2">shine a light</span> on the darker <span class="v c1" data-word="recesses" data-level="c1">recesses</span> of nature’s <span class="v b2" data-word="medicine cabinet" data-level="b2">medicine cabinet</span>, exploring the useful chemistry of the most <span class="v b2" data-word="diverse" data-level="b2">diverse</span> animals on the planet, I believe we can make people think differently about the value of nature.</p>
+
+        <table class="vocab-table" id="vocab-table">
+            <thead><th>📖 Word</th><th>🔊 IPA</th><th>🇻🇳 Meaning</th><th>🔁 Synonyms</th></thead>
+            <tbody id="vocab-table-body"></tbody>
+        </table>
+    </div>
+
+    <!-- RIGHT: QUIZ SECTION -->
+    <div class="quiz-section">
+        <div class="score-area">
+            <span><i class="fas fa-chart-line"></i> IELTS READING SCORE</span>
+            <span id="scoreDisplay">0 / 13</span>
+            <button class="reset-quiz" id="resetQuizBtn"><i class="fas fa-sync-alt"></i> Reset</button>
+        </div>
+        <div id="quiz-container"></div>
+    </div>
+</div>
+
+<script>
+    // ===================== ENHANCED VOCABULARY with more synonyms and details =====================
+    const vocabulary = [
+        { w: "derived", lvl: "b2", en: "obtained from a source", vn: "bắt nguồn", syn: "obtained, extracted, taken, acquired, gathered", ipa: "/dɪˈraɪvd/", context: "Many drugs are derived from plants." },
+        { w: "compounds", lvl: "b2", en: "substances formed from two or more elements", vn: "hợp chất", syn: "mixtures, blends, combinations, composites, formulations", ipa: "/ˈkɒm.paʊndz/", context: "Chemical compounds found in nature." },
+        { w: "soothing", lvl: "b2", en: "calming or relieving pain", vn: "làm dịu", syn: "calming, relieving, alleviating, easing, comforting", ipa: "/ˈsuː.ðɪŋ/", context: "Soothing remedies for skin irritation." },
+        { w: "curing", lvl: "b2", en: "healing or eliminating disease", vn: "chữa khỏi", syn: "healing, treating, remedying, restoring, rehabilitating", ipa: "/ˈkjʊə.rɪŋ/", context: "Curing ailments with natural products." },
+        { w: "ailments", lvl: "b2", en: "minor illnesses", vn: "bệnh tật", syn: "illnesses, disorders, sicknesses, complaints, maladies", ipa: "/ˈeɪl.mənts/", context: "Common ailments like colds and headaches." },
+        { w: "primates", lvl: "b2", en: "mammals including monkeys, apes, humans", vn: "linh trưởng", syn: "monkeys, apes, hominids, simians", ipa: "/ˈpraɪ.meɪts/", context: "Primates often use plants as medicine." },
+        { w: "rub", lvl: "b1", en: "apply pressure with back-and-forth motion", vn: "xoa, chà", syn: "massage, stroke, smear, spread, apply", ipa: "/rʌb/", context: "Monkeys rub millipedes on their fur." },
+        { w: "deter", lvl: "b2", en: "discourage or prevent", vn: "ngăn chặn", syn: "discourage, prevent, dissuade, hinder, stop", ipa: "/dɪˈtɜːr/", context: "The smell deters mosquitoes." },
+        { w: "noxious", lvl: "c1", en: "harmful, poisonous", vn: "độc hại", syn: "toxic, poisonous, harmful, dangerous, injurious", ipa: "/ˈnɒk.ʃəs/", context: "Noxious plants are used to kill parasites." },
+        { w: "rid", lvl: "b2", en: "to make free of something unwanted", vn: "loại bỏ", syn: "remove, eliminate, clear, purge, free", ipa: "/rɪd/", context: "Rid themselves of intestinal worms." },
+        { w: "intestinal", lvl: "b2", en: "relating to the intestines", vn: "đường ruột", syn: "enteric, gut, abdominal, bowel, visceral", ipa: "/ɪnˈtes.tɪ.nəl/", context: "Intestinal parasites cause digestive issues." },
+        { w: "parasite", lvl: "b2", en: "organism that lives on/in another", vn: "ký sinh trùng", syn: "leech, pest, worm, hitchhiker, freeloader", ipa: "/ˈpær.ə.saɪt/", context: "Tapeworms are common parasites." },
+        { w: "ancient", lvl: "b1", en: "very old, belonging to distant past", vn: "cổ đại", syn: "old, primitive, early, prehistoric, antique", ipa: "/ˈeɪn.ʃənt/", context: "Ancient civilizations used herbal medicine." },
+        { w: "ancestors", lvl: "b2", en: "people from whom one is descended", vn: "tổ tiên", syn: "forebears, predecessors, progenitors, forefathers", ipa: "/ˈæn.ses.tərz/", context: "Our ancestors knew basic medicine." },
+        { w: "grasp", lvl: "b2", en: "understanding or control", vn: "sự hiểu biết", syn: "understanding, comprehension, hold, mastery, grip", ipa: "/ɡrɑːsp/", context: "A basic grasp of medical knowledge." },
+        { w: "pharmaceutical", lvl: "b2", en: "relating to medicinal drugs", vn: "dược phẩm", syn: "medicinal, pharmacological, drug-related, medical", ipa: "/ˌfɑː.məˈsuː.tɪ.kəl/", context: "Pharmaceutical companies develop new drugs." },
+        { w: "foundations", lvl: "b2", en: "basis on which something is built", vn: "nền tảng", syn: "bases, grounds, underpinnings, fundamentals, cornerstones", ipa: "/faʊnˈdeɪ.ʃənz/", context: "Built on ancient foundations." },
+        { w: "extraction", lvl: "b2", en: "process of removing or obtaining", vn: "chiết xuất", syn: "removal, derivation, separation, recovery, isolation", ipa: "/ɪkˈstræk.ʃən/", context: "Extraction of compounds from plants." },
+        { w: "modification", lvl: "b2", en: "action of changing something", vn: "sửa đổi", syn: "adjustment, alteration, change, adaptation, revision", ipa: "/ˌmɒd.ɪ.fɪˈkeɪ.ʃən/", context: "Chemical modification of natural products." },
+        { w: "from scratch", lvl: "b1", en: "from the beginning", vn: "từ đầu", syn: "from nothing, anew, from the ground up, afresh", ipa: "phrase", context: "Designing drugs from scratch in the lab." },
+        { w: "securing", lvl: "b2", en: "obtaining or making safe", vn: "đảm bảo", syn: "acquiring, obtaining, procuring, getting, safeguarding", ipa: "/sɪˈkjʊə.rɪŋ/", context: "Securing enough organisms for research." },
+        { w: "sufficient", lvl: "b2", en: "enough, adequate", vn: "đủ", syn: "enough, adequate, ample, plenty, satisfactory", ipa: "/səˈfɪʃ.ənt/", context: "Sufficient quantities for testing." },
+        { w: "in question", lvl: "b2", en: "being discussed or considered", vn: "đang được đề cập", syn: "under consideration, at issue, being discussed", ipa: "phrase", context: "The organism in question is rare." },
+        { w: "hurdles", lvl: "b2", en: "obstacles or difficulties", vn: "trở ngại", syn: "obstacles, barriers, challenges, difficulties, impediments", ipa: "/ˈhɜː.dəlz/", context: "Significant hurdles to overcome." },
+        { w: "prompted", lvl: "b2", en: "caused or encouraged to happen", vn: "thúc đẩy", syn: "spurred, motivated, encouraged, led, induced", ipa: "/ˈprɒmp.tɪd/", context: "Crises prompted new approaches." },
+        { w: "mine", lvl: "b2", en: "extract valuable resources from", vn: "khai thác", syn: "extract, quarry, dig, excavate, harvest", ipa: "/maɪn/", context: "Mine genomes for useful compounds." },
+        { w: "genomes", lvl: "c1", en: "complete set of genetic material", vn: "bộ gen", syn: "DNA sets, genetic codes, chromosomes, hereditary material", ipa: "/ˈdʒiː.nəʊmz/", context: "The human genome project." },
+        { w: "evident", lvl: "b2", en: "clearly seen or understood", vn: "rõ ràng", syn: "obvious, apparent, clear, manifest, noticeable", ipa: "/ˈev.ɪ.dənt/", context: "It is evident we have barely scratched the surface." },
+        { w: "barely", lvl: "b2", en: "only just; scarcely", vn: "hầu như không", syn: "hardly, scarcely, just, only just, narrowly", ipa: "/ˈbeə.li/", context: "Barely scratched the surface." },
+        { w: "scratched", lvl: "b2", en: "touched only a small part of", vn: "động đến", syn: "grazed, scraped, nicked, marked, touched lightly", ipa: "/skrætʃt/", context: "We have only scratched the surface of possibilities." },
+        { w: "looming", lvl: "c1", en: "about to happen and cause worry", vn: "đang đến gần", syn: "impending, imminent, approaching, threatening, forthcoming", ipa: "/ˈluː.mɪŋ/", context: "Looming health crises like antibiotic resistance." },
+        { w: "crises", lvl: "b2", en: "times of intense difficulty", vn: "khủng hoảng", syn: "emergencies, disasters, predicaments, catastrophes, meltdowns", ipa: "/ˈkraɪ.siːz/", context: "Health crises demand urgent solutions." },
+        { w: "antibiotic", lvl: "b2", en: "medicine used to kill bacteria", vn: "kháng sinh", syn: "antibacterial, antimicrobial, germ-killer", ipa: "/ˌæn.ti.baɪˈɒt.ɪk/", context: "Overuse of antibiotics leads to resistance." },
+        { w: "resistance", lvl: "b2", en: "ability to withstand effect", vn: "kháng thuốc", syn: "immunity, opposition, defiance, endurance, resilience", ipa: "/rɪˈzɪs.təns/", context: "Antibiotic resistance is a growing threat." },
+        { w: "bioprospecting", lvl: "c1", en: "search for useful compounds in nature", vn: "tìm kiếm sinh học", syn: "biodiscovery, natural product exploration, biochemical prospecting", ipa: "/ˌbaɪ.əʊˈprɒs.pek.tɪŋ/", context: "Bioprospecting in rainforests." },
+        { w: "undisputed", lvl: "c1", en: "not challenged or doubted", vn: "không thể tranh cãi", syn: "unquestioned, undeniable, uncontested, certain, absolute", ipa: "/ˌʌn.dɪˈspjuː.tɪd/", context: "Insects are the undisputed masters of land." },
+        { w: "masters", lvl: "b2", en: "supreme experts or dominant forces", vn: "bậc thầy", syn: "experts, leaders, champions, rulers, dominators", ipa: "/ˈmɑː.stəz/", context: "Masters of their domain." },
+        { w: "terrestrial", lvl: "b2", en: "living on land", vn: "trên cạn", syn: "land-based, ground-dwelling, earthbound", ipa: "/təˈres.tri.əl/", context: "Terrestrial animals." },
+        { w: "domain", lvl: "b2", en: "area of territory or activity", vn: "lãnh địa", syn: "realm, field, territory, area, sphere", ipa: "/dəˈmeɪn/", context: "The terrestrial domain." },
+        { w: "occupy", lvl: "b2", en: "inhabit or take control of", vn: "chiếm giữ", syn: "inhabit, populate, settle, take over, live in", ipa: "/ˈɒk.jə.paɪ/", context: "Insects occupy every possible niche." },
+        { w: "niche", lvl: "b2", en: "specialized role or position", vn: "vị trí sinh thái", syn: "role, function, position, slot, habitat", ipa: "/niːʃ/", context: "Ecological niche." },
+        { w: "bewildering", lvl: "c1", en: "confusing or perplexing", vn: "gây bối rối", syn: "puzzling, baffling, confusing, perplexing, mystifying", ipa: "/bɪˈwɪl.dər.ɪŋ/", context: "A bewildering array of interactions." },
+        { w: "array", lvl: "b2", en: "impressive display or range", vn: "mảng / loạt", syn: "range, assortment, variety, collection, multitude", ipa: "/əˈreɪ/", context: "An array of compounds." },
+        { w: "driven", lvl: "b2", en: "pushed forward; motivated", vn: "thúc đẩy", syn: "propelled, spurred, motivated, prompted, guided", ipa: "/ˈdrɪv.ən/", context: "Driven by evolution." },
+        { w: "evolution", lvl: "b2", en: "gradual development of species", vn: "tiến hóa", syn: "development, adaptation, progress, growth, transformation", ipa: "/ˌiː.vəˈluː.ʃən/", context: "Evolution of defensive compounds." },
+        { w: "enormous", lvl: "b2", en: "very large", vn: "to lớn", syn: "huge, massive, gigantic, immense, vast", ipa: "/ɪˈnɔː.məs/", context: "Enormous range of compounds." },
+        { w: "defensive", lvl: "b2", en: "used to protect against attack", vn: "phòng thủ", syn: "protective, guarding, shielding, self-protective", ipa: "/dɪˈfen.sɪv/", context: "Defensive chemicals." },
+        { w: "offensive", lvl: "b2", en: "used for attacking", vn: "tấn công", syn: "aggressive, attacking, combative, hostile", ipa: "/əˈfen.sɪv/", context: "Offensive compounds for subduing prey." },
+        { w: "remarkable", lvl: "b2", en: "extraordinary, worthy of attention", vn: "đáng chú ý", syn: "notable, striking, extraordinary, exceptional, impressive", ipa: "/rɪˈmɑː.kə.bəl/", context: "Remarkable diversity." },
+        { w: "diversity", lvl: "b2", en: "wide range of variety", vn: "đa dạng", syn: "variety, multiplicity, range, assortment, heterogeneity", ipa: "/daɪˈvɜː.sə.ti/", context: "Insect diversity exceeds all other animals." },
+        { w: "exceeds", lvl: "b2", en: "is greater than", vn: "vượt quá", syn: "surpasses, outruns, outdoes, overtakes, beats", ipa: "/ɪkˈsiːdz/", context: "Exceeds every other group." },
+        { w: "far and away", lvl: "b2", en: "by a great margin", vn: "rõ ràng nhất", syn: "undoubtedly, by far, unquestionably, easily", ipa: "phrase", context: "Far and away the most diverse." },
+        { w: "diverse", lvl: "b2", en: "showing great variety", vn: "đa dạng", syn: "varied, assorted, mixed, manifold, heterogeneous", ipa: "/daɪˈvɜːs/", context: "Diverse group of animals." },
+        { w: "potential", lvl: "b2", en: "possibility of becoming something", vn: "tiềm năng", syn: "capability, promise, possibility, capacity, aptitude", ipa: "/pəˈten.ʃəl/", context: "Potential as sources of drugs." },
+        { w: "therapeutic", lvl: "c1", en: "relating to healing", vn: "trị liệu", syn: "curative, medicinal, healing, remedial, restorative", ipa: "/ˌθer.əˈpjuː.tɪk/", context: "Therapeutic compounds." },
+        { w: "investigated", lvl: "b2", en: "examined or studied systematically", vn: "điều tra", syn: "examined, explored, studied, researched, analyzed", ipa: "/ɪnˈves.tɪ.ɡeɪ.tɪd/", context: "Only a tiny proportion investigated." },
+        { w: "promising", lvl: "b2", en: "showing signs of future success", vn: "hứa hẹn", syn: "hopeful, encouraging, favorable, auspicious, bright", ipa: "/ˈprɒm.ɪ.sɪŋ/", context: "Promising compounds identified." },
+        { w: "identified", lvl: "b2", en: "recognized or discovered", vn: "xác định", syn: "detected, pinpointed, recognized, found, discovered", ipa: "/aɪˈden.tɪ.faɪd/", context: "Several compounds identified." },
+        { w: "larvae", lvl: "b2", en: "active immature form of an insect", vn: "ấu trùng", syn: "grubs, caterpillars, maggots, nymphs", ipa: "/ˈlɑː.viː/", context: "Blow fly larvae produce alloferon." },
+        { w: "venom", lvl: "b2", en: "toxic substance produced by animals", vn: "nọc độc", syn: "toxin, poison, toxic fluid, poison", ipa: "/ˈven.əm/", context: "Wasp venom has cancer-fighting potential." },
+        { w: "wasp", lvl: "b2", en: "stinging insect", vn: "ong bắp cày", syn: "vespid, hornet, yellow jacket", ipa: "/wɒsp/", context: "Wasp venom studied." },
+        { w: "cancer", lvl: "b2", en: "disease caused by uncontrolled cell division", vn: "ung thư", syn: "malignancy, tumor, carcinoma, neoplasm", ipa: "/ˈkæn.sər/", context: "Potential in cancer treatment." },
+        { w: "field", lvl: "b2", en: "area of study or activity", vn: "lĩnh vực", syn: "discipline, domain, area, sphere, realm", ipa: "/fiːld/", context: "A promising field." },
+        { w: "relatively", lvl: "b2", en: "in comparison with something else", vn: "tương đối", syn: "comparatively, somewhat, fairly, moderately, rather", ipa: "/ˈrel.ə.tɪv.li/", context: "Relatively little attention." },
+        { w: "manner", lvl: "b2", en: "way of doing something", vn: "cách thức", syn: "method, fashion, way, style, approach", ipa: "/ˈmæn.ər/", context: "Some manner of targeted approach." },
+        { w: "daunting", lvl: "b2", en: "seeming difficult to deal with", vn: "làm nản lòng", syn: "intimidating, challenging, formidable, overwhelming, discouraging", ipa: "/ˈdɔːn.tɪŋ/", context: "A daunting task." },
+        { w: "glands", lvl: "b2", en: "organs that secrete substances", vn: "tuyến", syn: "secretory organs, glands", ipa: "/ɡlændz/", context: "Glands that secrete compounds." },
+        { w: "secrete", lvl: "b2", en: "produce and release a substance", vn: "tiết ra", syn: "excrete, release, discharge, emit, produce", ipa: "/sɪˈkriːt/", context: "Insects secrete defensive chemicals." },
+        { w: "obtain", lvl: "b2", en: "get or acquire", vn: "thu được", syn: "acquire, gain, get, procure, secure", ipa: "/əbˈteɪn/", context: "Obtain sufficient quantities." },
+        { w: "subsequent", lvl: "b2", en: "coming after something", vn: "tiếp theo", syn: "following, later, ensuing, succeeding, consequent", ipa: "/ˈsʌb.sɪ.kwənt/", context: "Subsequent testing." },
+        { w: "ubiquity", lvl: "b2", en: "presence everywhere", vn: "sự hiện diện khắp nơi", syn: "omnipresence, universality, pervasiveness, everywhere", ipa: "/juːˈbɪk.wə.ti/", context: "Ubiquity of insects." },
+        { w: "vast", lvl: "b2", en: "very large in area or amount", vn: "rộng lớn", syn: "immense, huge, enormous, massive, extensive", ipa: "/vɑːst/", context: "Vast numbers of a few species." },
+        { w: "encountered", lvl: "b2", en: "met or found by chance", vn: "bắt gặp", syn: "met, faced, come across, run into, discovered", ipa: "/ɪnˈkaʊn.təd/", context: "Infrequently encountered species." },
+        { w: "rear", lvl: "b2", en: "raise and care for", vn: "nuôi dưỡng", syn: "raise, nurture, breed, cultivate, bring up", ipa: "/rɪər/", context: "Difficult to rear in captivity." },
+        { w: "captivity", lvl: "b2", en: "condition of being kept confined", vn: "nuôi nhốt", syn: "confinement, imprisonment, enclosure, captivity", ipa: "/kæpˈtɪv.ə.ti/", context: "Rearing insects in captivity." },
+        { w: "insufficient", lvl: "b2", en: "not enough", vn: "không đủ", syn: "inadequate, lacking, scarce, deficient, scant", ipa: "/ˌɪn.səˈfɪʃ.ənt/", context: "Insufficient material to work with." },
+        { w: "ecology", lvl: "b2", en: "study of organisms and environment", vn: "sinh thái học", syn: "environmental science, ecosystem science, bionomics", ipa: "/iˈkɒl.ə.dʒi/", context: "Knowledge of ecology as a guide." },
+        { w: "poison", lvl: "b2", en: "substance that causes illness or death", vn: "chất độc", syn: "toxin, venom, toxic substance, poison", ipa: "/ˈpɔɪ.zən/", context: "Insects secrete powerful poison." },
+        { w: "subduing", lvl: "b2", en: "overcoming or bringing under control", vn: "khuất phục", syn: "conquering, overpowering, defeating, suppressing, taming", ipa: "/səbˈdjuː.ɪŋ/", context: "For subduing prey." },
+        { w: "filthy", lvl: "b2", en: "extremely dirty", vn: "bẩn thỉu", syn: "squalid, grimy, dirty, foul, unclean", ipa: "/ˈfɪl.θi/", context: "Filthy habitats like faeces and carrion." },
+        { w: "pathogenic", lvl: "b2", en: "able to cause disease", vn: "gây bệnh", syn: "disease-causing, infectious, virulent, harmful, deleterious", ipa: "/ˌpæθ.əˈdʒen.ɪk/", context: "Pathogenic bacteria and fungi." },
+        { w: "bacteria", lvl: "b2", en: "single-celled microorganisms", vn: "vi khuẩn", syn: "microbes, germs, microorganisms, pathogens", ipa: "/bækˈtɪə.ri.ə/", context: "Antimicrobial compounds against bacteria." },
+        { w: "fungi", lvl: "b2", en: "organisms such as mushrooms", vn: "nấm", syn: "molds, yeasts, mushrooms, toadstools", ipa: "/ˈfʌŋ.ɡaɪ/", context: "Fighting fungi with antimicrobials." },
+        { w: "antibiotics", lvl: "b2", en: "medicines that kill bacteria", vn: "kháng sinh", syn: "antibacterials, antimicrobials, germ-killers", ipa: "/ˌæn.ti.baɪˈɒt.ɪks/", context: "New antibiotics from insects." },
+        { w: "snip out", lvl: "b2", en: "remove by cutting", vn: "cắt bỏ", syn: "cut out, excise, remove, clip, extract", ipa: "phrase", context: "Snip out DNA stretches." },
+        { w: "stretches", lvl: "b2", en: "continuous segments of DNA", vn: "đoạn", syn: "segments, sections, portions, parts, fragments", ipa: "/stretʃ.ɪz/", context: "Stretches of DNA." },
+        { w: "desirable qualities", lvl: "b2", en: "attributes that are wanted", vn: "đặc tính mong muốn", syn: "favorable traits, benefits, advantages, useful properties", ipa: "phrase", context: "Compounds with desirable qualities." },
+        { w: "pitfalls", lvl: "b2", en: "hidden difficulties or dangers", vn: "cạm bẫy", syn: "traps, hazards, dangers, snags, obstacles", ipa: "/ˈpɪt.fɔːlz/", context: "Full of pitfalls." },
+        { w: "demonstrates", lvl: "b2", en: "shows clearly by example", vn: "chứng minh", syn: "shows, proves, exhibits, illustrates, indicates", ipa: "/ˈdem.ən.streɪts/", context: "Demonstrates a precedent." },
+        { w: "precedent", lvl: "b2", en: "earlier event serving as an example", vn: "tiền lệ", syn: "model, example, pattern, standard, guideline", ipa: "/ˈpres.ɪ.dənt/", context: "A precedent worth exploring." },
+        { w: "worth", lvl: "b1", en: "having value or merit", vn: "đáng giá", syn: "valuable, deserving, worthwhile, beneficial", ipa: "/wɜːθ/", context: "Worth exploring." },
+        { w: "wilderness", lvl: "b2", en: "natural environment untouched by humans", vn: "vùng hoang dã", syn: "wilds, nature, bush, backcountry, jungle", ipa: "/ˈwɪl.də.nəs/", context: "Every bit of wilderness that disappears." },
+        { w: "deprive of", lvl: "b2", en: "prevent from having", vn: "tước đoạt", syn: "strip, deny, take away, rob, divest", ipa: "phrase", context: "Deprive ourselves of medicines." },
+        { w: "groundbreaking", lvl: "c1", en: "innovative; pioneering", vn: "đột phá", syn: "revolutionary, trailblazing, innovative, pioneering, novel", ipa: "/ˈɡraʊnd.breɪ.kɪŋ/", context: "Groundbreaking insect-derived medicine." },
+        { w: "conservation", lvl: "b2", en: "protection of natural resources", vn: "bảo tồn", syn: "preservation, safeguarding, protection, stewardship", ipa: "/ˌkɒn.səˈveɪ.ʃən/", context: "Main motivation is conservation." },
+        { w: "right", lvl: "b1", en: "moral or legal entitlement", vn: "quyền", syn: "entitlement, liberty, privilege, freedom", ipa: "/raɪt/", context: "All species have a right to exist." },
+        { w: "for their own sake", lvl: "b2", en: "for their own benefit", vn: "vì chính bản thân chúng", syn: "intrinsically, in themselves, inherently", ipa: "phrase", context: "Exist for their own sake." },
+        { w: "shine a light", lvl: "b2", en: "reveal or clarify something", vn: "soi sáng", syn: "illuminate, expose, reveal, bring to light", ipa: "phrase", context: "Shine a light on nature's value." },
+        { w: "recesses", lvl: "c1", en: "hidden or remote places", vn: "ngóc ngách", syn: "corners, depths, cavities, nooks, crannies", ipa: "/rɪˈses.ɪz/", context: "Darker recesses of nature's medicine cabinet." },
+        { w: "medicine cabinet", lvl: "b2", en: "metaphorical store of medicines", vn: "tủ thuốc", syn: "pharmacy, drugstore, apothecary, dispensary", ipa: "phrase", context: "Nature's medicine cabinet." }
+    ];
+
+    const tbodyElem = document.getElementById("vocab-table-body");
+    vocabulary.forEach(item => {
+        const badge = `<span class="level-badge" style="background:var(--${item.lvl}-color);color:white;">${item.lvl.toUpperCase()}</span>`;
+        tbodyElem.innerHTML += `<tr><td class="word-cell"><b style="color:var(--${item.lvl}-color)">${item.w}</b> ${badge}</td><td><i>${item.ipa}</i></td><td><b>${item.vn}</b></td><td>${item.syn}</td></tr>`;
+    });
+
+    // Enhanced tooltip content
+    function getTooltipContent(wordKey) {
+        const entry = vocabulary.find(v => v.w === wordKey);
+        if (entry) {
+            return `<b>📌 ${entry.w} (${entry.lvl.toUpperCase()})</b>
+                    <i>${entry.ipa}</i><br>
+                    🇬🇧 <strong>${entry.en}</strong><br>
+                    🇻🇳 ${entry.vn}<br>
+                    <div class="synonym">🔁 ${entry.syn}</div>
+                    <div class="context">📖 ${entry.context || "Example: " + entry.w + " is used in the passage."}</div>`;
+        }
+        return `<b>🔍 ${wordKey}</b><br>Meaning not found.`;
+    }
+
+    let activeTooltip = null, hideTimeout = null;
+    function showTooltip(e) {
+        const word = e.currentTarget.getAttribute('data-word');
+        if (!word) return;
+        if (hideTimeout) clearTimeout(hideTimeout);
+        if (activeTooltip) activeTooltip.remove();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const div = document.createElement('div'); div.className = 'dynamic-tooltip'; div.innerHTML = getTooltipContent(word);
+        document.body.appendChild(div);
+        const tr = div.getBoundingClientRect();
+        let top = rect.top - tr.height - 8, left = rect.left + rect.width/2 - tr.width/2;
+        if (top < 10) top = rect.bottom + 8;
+        if (left < 10) left = 10;
+        if (left + tr.width > window.innerWidth - 10) left = window.innerWidth - tr.width - 10;
+        div.style.top = `${top}px`; div.style.left = `${left}px`;
+        activeTooltip = div;
+    }
+    function hideTooltip() {
+        hideTimeout = setTimeout(() => { if (activeTooltip) { activeTooltip.remove(); activeTooltip = null; } }, 150);
+    }
+    document.querySelectorAll('.v').forEach(el => {
+        el.addEventListener('mouseenter', showTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+    });
+
+    // QUIZ LOGIC (with combined 21-22)
+    const correctMap = {
+        q14: "C", q15: "H", q16: "A", q17: "F", q18: "I", q19: "B", q20: "E",
+        q21: ["B","C"],   // both correct answers
+        q23: "ecology", q24: "prey", q25: "habitats", q26: "antibiotics"
+    };
+    let user = { q14:"",q15:"",q16:"",q17:"",q18:"",q19:"",q20:"", q21:[], q23:"",q24:"",q25:"",q26:"" };
+    let submitted = false;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        if (!container) return;
+        const paragraphs = ['A','B','C','D','E','F','G','H','I'];
+        const questionNumbers = [14,15,16,17,18,19,20];
+        const statements = {
+            14: "mention of factors driving a renewed interest in natural medicinal compounds",
+            15: "how recent technological advances have made insect research easier",
+            16: "examples of animals which use medicinal substances from nature",
+            17: "reasons why it is challenging to use insects in drug research",
+            18: "reference to how interest in drug research may benefit wildlife",
+            19: "a reason why nature-based medicines fell out of favour for a period",
+            20: "an example of an insect-derived medicine in use at the moment"
+        };
+
+        // Table for 14-20 with radio buttons
+        let tableHtml = `
+            <div class="quiz-card">
+                <div class="section-title">📌 Questions 14–20</div>
+                <div style="background:#f0f4fa; padding:12px; border-radius:16px; margin-bottom:18px; font-size:0.8rem;">
+                    Reading Passage 2 has nine paragraphs, A–I.<br>
+                    Which paragraph contains the following information?<br>
+                    Click the circular button to select your answer for each question.
+                </div>
+                <table class="matching-table">
+                    <thead><tr><th style="width: 80px;">Question</th>${paragraphs.map(p => `<th>${p}</th>`).join('')}</tr></thead>
+                    <tbody>
+        `;
+        for (let q of questionNumbers) {
+            tableHtml += `<tr>
+                <td class="question-cell"><strong>${q}.</strong> ${statements[q]}</td>`;
+            for (let p of paragraphs) {
+                const isChecked = (user[`q${q}`] === p);
+                tableHtml += `<td class="radio-cell"><input type="radio" name="q${q}" value="${p}" ${isChecked ? 'checked' : ''} ${submitted ? 'disabled' : ''}></td>`;
+            }
+            tableHtml += `</tr>`;
+        }
+        tableHtml += `</tbody></table>`;
+        for (let q of questionNumbers) {
+            tableHtml += `<div id="exp-${q}" class="explanation-box"></div>`;
+        }
+        tableHtml += `</div>`;
+
+        // Combined 21-22 (single set of options)
+        const optTexts = {
+            A: "the huge number of individual insects in the world",
+            B: "the variety of substances insects have developed to protect themselves",
+            C: "the potential to extract and make use of insects' genetic codes",
+            D: "the similarities between different species of insect",
+            E: "the manageable size of most insects"
+        };
+        const restHtml = `
+            <div class="quiz-card">
+                <div class="section-title">🔎 Questions 21–22</div>
+                <div class="question-statement" style="margin-bottom: 12px;">
+                    Choose TWO letters, A–E.<br>
+                    Which TWO of the following make insects interesting for drug research?<br>
+                    <small>(Select exactly two options; both questions 21 and 22 share these options.)</small>
+                </div>
+                <div class="option-list">
+                    ${['A','B','C','D','E'].map(opt => `
+                        <label class="option-item">
+                            <input type="checkbox" value="${opt}" class="chk-21-22" ${submitted ? 'disabled' : ''} ${user.q21.includes(opt) ? 'checked' : ''}>
+                            <span><strong>${opt}.</strong> ${optTexts[opt]}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                <div id="exp-21-22" class="explanation-box"></div>
+            </div>
+
+            <div class="quiz-card">
+                <div class="section-title">📝 Questions 23–26: Summary Completion</div>
+                <div class="summary-block">
+                    <strong>Research at Aberystwyth University</strong><br>
+                    Ross Piper and fellow zoologists at Aberystwyth University are using their expertise in 
+                    <span class="summary-input"><input type="text" id="inp-23" placeholder="23" ${submitted ? 'disabled' : ''} value="${user.q23}"></span> 
+                    when undertaking bioprospecting with insects. They are especially interested in the compounds that insects produce to overpower and preserve their 
+                    <span class="summary-input"><input type="text" id="inp-24" placeholder="24" ${submitted ? 'disabled' : ''} value="${user.q24}"></span>. 
+                    They are also interested in compounds which insects use to protect themselves from pathogenic bacteria and fungi found in their 
+                    <span class="summary-input"><input type="text" id="inp-25" placeholder="25" ${submitted ? 'disabled' : ''} value="${user.q25}"></span>. 
+                    Piper hopes that these substances will be useful in the development of drugs such as 
+                    <span class="summary-input"><input type="text" id="inp-26" placeholder="26" ${submitted ? 'disabled' : ''} value="${user.q26}"></span>.
+                </div>
+                <div id="exp-summary" class="explanation-box"></div>
+            </div>
+            <button id="submitBtn" class="btn-submit" ${submitted ? 'disabled' : ''}>✔ Check Answers & Show Explanations</button>
+        `;
+        container.innerHTML = tableHtml + restHtml;
+
+        if (!submitted) {
+            // Radio listeners for 14-20
+            for (let q of questionNumbers) {
+                document.querySelectorAll(`input[name="q${q}"]`).forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        if (e.target.checked) user[`q${q}`] = e.target.value;
+                    });
+                });
+            }
+            // Combined checkbox for 21-22
+            const checkboxes = document.querySelectorAll('.chk-21-22');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const selected = Array.from(checkboxes).filter(c => c.checked).map(c => c.value);
+                    // optional: enforce max 2 selections
+                    if (selected.length > 2) {
+                        cb.checked = false;
+                        alert("Please select no more than two options for questions 21–22.");
+                    } else {
+                        user.q21 = selected;
+                    }
+                });
+            });
+            // Inputs for 23-26
+            for (let i = 23; i <= 26; i++) {
+                document.getElementById(`inp-${i}`)?.addEventListener('input', (e) => { user[`q${i}`] = e.target.value.trim().toLowerCase(); });
+            }
+            document.getElementById('submitBtn')?.addEventListener('click', evaluate);
+        } else {
+            evaluate();
+        }
+    }
+
+    function evaluate() {
+        submitted = true;
+        let total = 0;
+
+        // 14-20
+        for (let i=14; i<=20; i++) {
+            const ans = user[`q${i}`];
+            const correct = correctMap[`q${i}`];
+            const ok = (ans === correct);
+            if (ok) total++;
+            const expDiv = document.getElementById(`exp-${i}`);
+            if (expDiv) {
+                expDiv.innerHTML = `<strong>${ok ? '✅ Đúng' : '❌ Sai'}</strong><br>Bạn chọn: ${ans || '(chưa chọn)'} | Đáp án: ${correct}<br><span style="font-size:0.7rem;">${getParaExp(i)}<br>📘 ${getVnExp(i)}</span>`;
+                expDiv.classList.add('show');
+            }
+        }
+
+        // 21-22 combined scoring
+        const selected = user.q21;
+        let points = 0;
+        const correctSet = correctMap.q21;
+        const hasWrong = selected.some(l => !correctSet.includes(l));
+        if (!hasWrong) {
+            const correctCount = selected.filter(l => correctSet.includes(l)).length;
+            if (correctCount === 2) points = 2;
+            else if (correctCount === 1) points = 1;
+        }
+        total += points;
+        const exp2122 = document.getElementById('exp-21-22');
+        exp2122.innerHTML = `<strong>${points === 2 ? '✅ Đúng 2 điểm' : (points === 1 ? '⚠️ Đúng 1 điểm' : '❌ Sai 0 điểm')}</strong><br>Lựa chọn của bạn: ${selected.join(',') || 'trống'}<br>Đáp án đúng: B và C.<br><span style="font-size:0.7rem;">Giải thích: Đoạn D nói về sự đa dạng hợp chất phòng thủ/tấn công (B), đoạn H đề cập khai thác mã gen (C).</span>`;
+        exp2122.classList.add('show');
+
+        // 23-26
+        let sumHtml = '';
+        for (let i=23; i<=26; i++) {
+            const ans = user[`q${i}`];
+            const correct = correctMap[`q${i}`];
+            const ok = (ans === correct);
+            if (ok) total++;
+            sumHtml += `<p><strong>${i}.</strong> Từ của bạn: "${ans || 'trống'}" → ${ok ? '✅ Đúng' : '❌ Sai (đáp án: ' + correct + ')'}<br><span style="font-size:0.7rem;">${getSummaryExp(i)}<br>📘 ${getSummaryVn(i)}</span></p>`;
+        }
+        const summaryDiv = document.getElementById('exp-summary');
+        summaryDiv.innerHTML = `<strong>Kết quả Questions 23–26</strong><br>${sumHtml}`;
+        summaryDiv.classList.add('show');
+
+        document.getElementById('scoreDisplay').innerText = `${total} / 13`;
+        // Disable all interactive elements
+        document.querySelectorAll('input, button').forEach(el => { if (el.id !== 'resetQuizBtn') el.disabled = true; });
+        document.getElementById('submitBtn').disabled = true;
+    }
+
+    // Explanation functions (unchanged)
+    function getParaExp(num) {
+        const ex = {
+            14: "Đoạn C: '... together with several looming health crises, such as antibiotic resistance, has put bioprospecting firmly back on the map.'",
+            15: "Đoạn H: '... snip out stretches of the insect’s DNA ... insert them into cell lines.'",
+            16: "Đoạn A: khỉ capuchin xoa rết, tinh tinh dùng cây độc.",
+            17: "Đoạn F: ba thách thức – số lượng lớn, tuyến nhỏ, khó nuôi.",
+            18: "Đoạn I: động lực chính là bảo tồn, làm nổi bật giá trị thiên nhiên.",
+            19: "Đoạn B: chuyển hướng sang phòng thí nghiệm vì khó khăn chiết xuất và sản xuất.",
+            20: "Đoạn E: alloferon từ ấu trùng ruồi nhặng dùng ở Hàn Quốc, Nga."
+        };
+        return ex[num] || "";
+    }
+    function getVnExp(num) {
+        const vn = {
+            14: "Các yếu tố thúc đẩy quan tâm trở lại ở đoạn C (khủng hoảng kháng kháng sinh).",
+            15: "Tiến bộ công nghệ gen ở đoạn H.",
+            16: "Ví dụ động vật dùng thuốc tự nhiên ở đoạn A.",
+            17: "Lý do khó khăn ở đoạn F.",
+            18: "Lợi ích bảo tồn động vật hoang dã ở đoạn I.",
+            19: "Lý do thuốc tự nhiên ít được ưa chuộng ở đoạn B.",
+            20: "Ví dụ thuốc từ côn trùng đang dùng ở đoạn E."
+        };
+        return vn[num] || "";
+    }
+    function getSummaryExp(num) {
+        const ex = {
+            23: "Đoạn G: 'use our knowledge of ecology as a guide' → ecology",
+            24: "Đoạn G: 'subduing prey' → prey",
+            25: "Đoạn G: 'exploiting filthy habitats' → habitats",
+            26: "Đoạn G: 'inspire new antibiotics' → antibiotics"
+        };
+        return ex[num];
+    }
+    function getSummaryVn(num) {
+        const vn = {
+            23: "Chuyên môn 'sinh thái học' (ecology).",
+            24: "Bảo quản 'con mồi' (prey).",
+            25: "Trong 'môi trường sống' (habitats) bẩn.",
+            26: "Phát triển thành 'kháng sinh' (antibiotics)."
+        };
+        return vn[num];
+    }
+
+    function resetAll() {
+        user = { q14:"",q15:"",q16:"",q17:"",q18:"",q19:"",q20:"", q21:[], q23:"",q24:"",q25:"",q26:"" };
+        submitted = false;
+        renderQuiz();
+        document.getElementById('scoreDisplay').innerText = "0 / 13";
+    }
+    document.getElementById('resetQuizBtn').addEventListener('click', resetAll);
+    renderQuiz();
+</script>
+</body>
+</html>
